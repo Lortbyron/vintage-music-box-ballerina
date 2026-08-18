@@ -1,0 +1,92 @@
+/* Cabinet finishes and the figurine that ships with each cylinder. */
+
+export const FINISHES = {
+  walnut: {
+    id: 'walnut',
+    label: 'Walnut & Brass',
+    wood: ['#3b2412', '#7c5029', '#bd8b4e'],
+    ringFreq: 5.2, ringWarp: 4.2, ringSharp: 1.05, figure: 0.9, figureTint: 0.55,
+    rough: 0.30, roughVar: 0.20,
+    brass: '#c9a24e', brassRough: 0.24,
+    velvet: '#5c1220',
+    accent: '#d9b96a',
+    ambient: '#ffcf9a',
+  },
+  ebony: {
+    id: 'ebony',
+    label: 'Ebony & Silver',
+    wood: ['#141110', '#2c2523', '#524740'],
+    ringFreq: 8.0, ringWarp: 2.8, ringSharp: 1.5, figure: 0.5, figureTint: 0.30,
+    rough: 0.18, roughVar: 0.14,
+    brass: '#cdd2d6', brassRough: 0.17,
+    velvet: '#121c33',
+    accent: '#e6ebef',
+    ambient: '#cfe0ff',
+  },
+  rosewood: {
+    id: 'rosewood',
+    label: 'Rosewood & Gilt',
+    wood: ['#31160f', '#7c2d1e', '#bd6141'],
+    ringFreq: 4.6, ringWarp: 4.6, ringSharp: 0.95, figure: 1.0, figureTint: 0.55,
+    rough: 0.26, roughVar: 0.22,
+    brass: '#dcae4a', brassRough: 0.19,
+    velvet: '#2b1a3a',
+    accent: '#f0cf72',
+    ambient: '#ffc38a',
+  },
+  maple: {
+    id: 'maple',
+    label: 'Birdseye Maple & Pearl',
+    wood: ['#b08b56', '#d9bb87', '#f0e0c0'],
+    ringFreq: 4.0, ringWarp: 3.6, ringSharp: 0.9, figure: 1.1, figureTint: 0.42,
+    rough: 0.32, roughVar: 0.14,
+    brass: '#dcc98f', brassRough: 0.22,
+    velvet: '#3f5566',
+    accent: '#f6ecd2',
+    ambient: '#ffe6bd',
+  },
+  mahogany: {
+    id: 'mahogany',
+    label: 'Mahogany & Rose Gold',
+    wood: ['#351610', '#82371e', '#bd6a3b'],
+    ringFreq: 5.0, ringWarp: 4.4, ringSharp: 1.1, figure: 1.1, figureTint: 0.6,
+    rough: 0.24, roughVar: 0.20,
+    brass: '#d19a72', brassRough: 0.20,
+    velvet: '#12301f',
+    accent: '#e7b492',
+    ambient: '#ffc79c',
+  },
+};
+
+export const DANCERS = {
+  blush: {
+    id: 'blush', label: 'Rose',
+    skin: '#f4e0d0', bodice: '#d1798f', tutu: '#f7dbe3', ribbon: '#b8546f',
+    shoe: '#e7aebd', hair: '#4a2c1c', sash: '#c96a86',
+    pose: 'passe', tutuLayers: 4, tutuFlare: 1.0,
+  },
+  moonlight: {
+    id: 'moonlight', label: 'Odette',
+    skin: '#f6e8dd', bodice: '#dbe4f2', tutu: '#f4f7fd', ribbon: '#a3b8d8',
+    shoe: '#e2e9f5', hair: '#2b2622', sash: '#bcccE6',
+    pose: 'arabesque', tutuLayers: 5, tutuFlare: 1.12,
+  },
+  sage: {
+    id: 'sage', label: 'Willow',
+    skin: '#f2ded0', bodice: '#7d9970', tutu: '#e0e9d6', ribbon: '#5c7752',
+    shoe: '#cbd9c1', hair: '#6b3c1e', sash: '#8fae7f',
+    pose: 'first', tutuLayers: 3, tutuFlare: 0.88,
+  },
+  porcelain: {
+    id: 'porcelain', label: 'Aurore',
+    skin: '#f7e6d8', bodice: '#c2d5e4', tutu: '#f9f6ee', ribbon: '#8ea9c1',
+    shoe: '#e8e1d5', hair: '#8a6234', sash: '#a9c2d6',
+    pose: 'attitude', tutuLayers: 4, tutuFlare: 1.05,
+  },
+  gilt: {
+    id: 'gilt', label: 'Doré',
+    skin: '#f3ddc7', bodice: '#c9a24e', tutu: '#f7e8c6', ribbon: '#a67d2c',
+    shoe: '#e5cf9d', hair: '#3a2414', sash: '#dcb662',
+    pose: 'crown', tutuLayers: 5, tutuFlare: 1.0,
+  },
+};

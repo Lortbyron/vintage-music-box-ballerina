@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#12100e">
+<title>Vintage Music Box Ballerina — A Procedural Antique Music Box</title>
+<meta name="description" content="Vintage Music Box Ballerina — a fully interactive antique music box generated entirely in code: procedural wood and brass, a working comb-and-cylinder movement, and a ballerina who turns in time with the music.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1411'/%3E%3Cg fill='%23e6c383'%3E%3Ccircle cx='16' cy='7.2' r='2.6'/%3E%3Cpath d='M13.7 10.9h4.6l-.8 5.2h-3z'/%3E%3Cellipse cx='16' cy='17.9' rx='8.4' ry='2.7' opacity='.92'/%3E%3Cpath d='M15.2 20.1h1.6l.5 6.4h-2.6z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#f0e4cf; --ink-dim:rgba(240,228,207,.55); --brass:#e0bb75; --brass-dim:#9c8149;
+    --bg:#0c0a09; --panel:rgba(20,16,13,.62); --line:rgba(224,187,117,.22);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--serif)}
+  body{overscroll-behavior:none}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #stage{position:fixed;inset:0}
+
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:5;
+       padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+       display:flex;flex-direction:column;justify-content:space-between}
+  .hud > *{pointer-events:none}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+
+  .title{max-width:46ch}
+  .title .eyebrow{font-size:clamp(9px,1.05vw,10.5px);letter-spacing:.36em;text-transform:uppercase;
+                  color:rgba(240,228,207,.44);margin:0 0 6px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+  .title h1{margin:0;font-size:clamp(19px,2.5vw,28px);font-weight:400;letter-spacing:.15em;
+            text-transform:uppercase;color:var(--brass);text-shadow:0 1px 14px rgba(0,0,0,.85)}
+  .title .rule{width:56px;height:1px;background:linear-gradient(90deg,var(--brass),transparent);margin:9px 0 8px}
+  .title p{margin:0;font-size:clamp(12px,1.5vw,14px);line-height:1.55;color:rgba(240,228,207,.62);
+           font-style:italic;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  .nowplaying{margin-top:12px;font-size:13px;color:rgba(240,228,207,.9);letter-spacing:.02em}
+  .nowplaying b{font-weight:400;color:var(--brass);letter-spacing:.06em}
+  .nowplaying span{color:rgba(240,228,207,.45);font-style:italic}
+
+  .tools{display:flex;gap:8px;pointer-events:auto}
+  button{font-family:var(--serif);color:var(--ink);background:var(--panel);border:1px solid var(--line);
+         border-radius:999px;cursor:pointer;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+         transition:border-color .25s,background .25s,color .25s,transform .18s;font-size:13px}
+  button:hover{border-color:rgba(224,187,117,.55);background:rgba(36,28,21,.78)}
+  button:active{transform:translateY(1px)}
+  .icon-btn{width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:15px;line-height:1}
+
+  .bottom{display:flex;flex-direction:column;align-items:center;gap:14px}
+
+  .reserve{pointer-events:auto;display:flex;align-items:center;gap:10px;
+           background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 12px;
+           backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  .reserve .lbl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,228,207,.5)}
+  .reserve .bar{position:relative;width:104px;height:4px;border-radius:2px;background:rgba(224,187,117,.16);overflow:hidden}
+  .reserve .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);
+                 background:linear-gradient(90deg,#8a6a2e,var(--brass) 55%,#f6dda6);border-radius:2px}
+  .reserve .pct{font-size:11px;color:rgba(240,228,207,.55);min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .rail{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;
+        background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px;
+        backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);max-width:min(96vw,760px)}
+  .rail button{padding:7px 15px;border-color:transparent;background:transparent;color:rgba(240,228,207,.62);
+               white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
+  .rail button small{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,228,207,.33)}
+  .rail button:hover{color:var(--ink);background:rgba(224,187,117,.08)}
+  .rail button[aria-pressed="true"]{color:#12100e;background:linear-gradient(180deg,#e9c884,#c39c53);
+                                    border-color:rgba(255,235,190,.4);box-shadow:0 2px 14px rgba(224,187,117,.24)}
+  .rail button[aria-pressed="true"] small{color:rgba(18,16,14,.6)}
+
+  .hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 128px);transform:translateX(-50%);
+        font-size:14px;font-style:italic;color:rgba(240,228,207,.78);text-align:center;letter-spacing:.03em;
+        text-shadow:0 2px 16px rgba(0,0,0,.9);opacity:0;transition:opacity .7s ease;pointer-events:none;
+        padding:0 20px;max-width:92vw}
+  .hint.on{opacity:1}
+
+  .sheet{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;
+         background:rgba(8,6,5,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+         opacity:0;visibility:hidden;transition:opacity .35s;pointer-events:none}
+  .sheet.on{opacity:1;visibility:visible;pointer-events:auto}
+  .sheet .card{max-width:560px;width:100%;background:linear-gradient(180deg,rgba(30,24,19,.95),rgba(18,14,11,.97));
+               border:1px solid var(--line);border-radius:14px;padding:26px 28px;
+               box-shadow:0 30px 90px rgba(0,0,0,.7);max-height:82vh;overflow:auto}
+  .sheet h2{margin:0 0 4px;font-size:16px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+  .sheet .rule{width:44px;height:1px;background:linear-gradient(90deg,var(--brass),transparent);margin:0 0 16px}
+  .sheet dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:14px;line-height:1.5}
+  .sheet dt{color:var(--brass);white-space:nowrap;font-size:12.5px;letter-spacing:.06em}
+  .sheet dd{margin:0;color:rgba(240,228,207,.75)}
+  .sheet .note{margin:18px 0 0;font-size:12.5px;font-style:italic;line-height:1.6;color:rgba(240,228,207,.45);
+               border-top:1px solid rgba(224,187,117,.14);padding-top:14px}
+  .sheet .close{margin-top:20px;padding:9px 20px;width:100%}
+
+  #boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);
+        transition:opacity .8s ease;}
+  #boot.gone{opacity:0;pointer-events:none}
+  #boot .b{text-align:center}
+  #boot .k{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--brass-dim)}
+  #boot .t{margin-top:14px;font-size:clamp(22px,4vw,34px);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+  #boot .l{margin:20px auto 0;width:170px;height:1px;background:rgba(224,187,117,.2);position:relative;overflow:hidden}
+  #boot .l i{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--brass),transparent);
+             transform:translateX(-100%);animation:sweep 1.5s ease-in-out infinite}
+  @keyframes sweep{to{transform:translateX(100%)}}
+  #boot .s{margin-top:16px;font-size:12px;font-style:italic;color:rgba(240,228,207,.4)}
+
+  @media (max-width:640px){
+    .title p{display:none}
+    .rail button{padding:6px 11px;font-size:12px}
+    .rail button small{display:none}
+    .hint{bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){ #boot .l i{animation:none} }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+
+<div class="hud">
+  <div class="row">
+    <div class="title">
+      <div class="eyebrow">Vintage Music Box</div>
+      <h1>Ballerina</h1>
+      <div class="rule"></div>
+      <p>A Swiss cylinder movement in a glazed casket — every mesh, texture and note generated in code.</p>
+      <div class="nowplaying" id="np"></div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="sound" title="Mute" aria-label="Mute">♪</button>
+      <button class="icon-btn" id="help" title="How it works" aria-label="How it works">?</button>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="reserve" id="reserve" title="Mainspring reserve">
+      <span class="lbl">Reserve</span>
+      <span class="bar"><i class="fill" id="fill"></i></span>
+      <span class="pct" id="pct">0%</span>
+    </div>
+    <div class="rail" id="rail"></div>
+  </div>
+</div>
+
+<div class="hint" id="hint"></div>
+
+<div class="sheet" id="sheet">
+  <div class="card">
+    <h2>The Movement</h2>
+    <div class="rule"></div>
+    <dl>
+      <dt>Wind</dt><dd>Drag the brass key on the right-hand side, round and round, then let go. It only bites one way — that is the ratchet.</dd>
+      <dt>Lid</dt><dd>Tap the glazed lid to raise or lower it. Shut, the music goes soft and distant behind the glass.</dd>
+      <dt>Cylinder</dt><dd>Choose a tune below. Each brings its own cabinet finish and its own dancer.</dd>
+      <dt>Look</dt><dd>Drag the background to walk around it; scroll or pinch to lean in.</dd>
+    </dl>
+    <p class="note">The pins on the cylinder are placed from the score itself, so what you see turning is what you hear.
+      Tempo and volume fall away as the mainspring lets down, exactly as they do on a real box —
+      the pitches never sag, because a tuned steel tooth cannot go flat.</p>
+    <button class="close" id="closeSheet">Close</button>
+  </div>
+</div>
+
+<div id="boot">
+  <div class="b">
+    <div class="k">Vintage Music Box</div>
+    <div class="t">Ballerina</div>
+    <div class="l"><i></i></div>
+    <div class="s" id="bootMsg">turning the wood…</div>
+  </div>
+</div>
+
+<script>/*APP*/</script>
+</body>
+</html>
