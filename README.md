@@ -111,7 +111,7 @@ Third party libraries remain covered by their own licenses. See
 
 Created by lortbyron.
 
-Find [@lortbyronai](https://github.com/lortbyronai) on GitHub.
+Find [@lortbyron](https://github.com/lortbyron) on GitHub.
 
 Send email to <creativeaiestudio@gmail.com>.
 
