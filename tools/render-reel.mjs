@@ -1,5 +1,5 @@
 /**
- * Renders the attract-mode reel to attract-mode.mp4.
+ * Renders the demo reel to demo-reel.mp4.
  *
  * Picture: Chrome draws one frame per simulated time slice via the app's
  * deterministic stepper; the PNGs are piped straight into ffmpeg, never
@@ -36,7 +36,7 @@ const preset = PRESETS[argv.preset || 'default'] || PRESETS.default;
 const WIDTH = +(argv.width || preset.width);
 const HEIGHT = +(argv.height || preset.height);
 const FPS = +(argv.fps || preset.fps || 60);
-const OUT = argv.out || 'attract-mode.mp4';
+const OUT = argv.out || 'demo-reel.mp4';
 const SECONDS = argv.seconds ? +argv.seconds : null;
 const CRF = +(argv.crf || 22);
 const FORMAT = argv.format || 'jpeg';   // jpeg encodes ~3x faster than png
@@ -68,7 +68,7 @@ if (!existsSync(path.join(ROOT, 'index.html'))) {
   process.exit(1);
 }
 
-console.log(`\n  Vintage Music Box Ballerina — attract mode`);
+console.log(`\n  Vintage Music Box Ballerina — demo reel`);
 console.log(`   ${WIDTH}x${HEIGHT} @ ${FPS} fps, crf ${CRF}, ${FORMAT} frames -> ${OUT}\n`);
 
 const { server, port } = await serve(ROOT);

@@ -1,5 +1,5 @@
 /**
- * The attract-mode choreography, injected into the page by the renderer.
+ * The demo reel choreography, injected into the page by the renderer.
  *
  * Everything here runs against window.__bx, the debug handle the app already
  * exposes. It never touches app source: notes are collected by wrapping

@@ -6,7 +6,7 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
     "start": "node build.mjs && npx serve .",
-    "video": "node tools/render-attract.mjs"
+    "video": "node tools/render-reel.mjs"
   },
   "keywords": [
     "threejs",

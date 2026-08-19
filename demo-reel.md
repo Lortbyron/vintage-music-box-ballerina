@@ -1,7 +1,12 @@
-# Attract mode
+# Demo reel
 
-The choreography for the demo reel — the loop an arcade cabinet plays when
-nobody is standing at it.
+The choreography for the reel, and how it is rendered.
+
+This is not an attract mode. An attract mode is the product running itself,
+live and interactive, driven through the same input layer a person uses. This
+is a rendered artefact: a forty-six second film of the object, produced from
+source by `npm run video`. It ages the way a compiled binary ages — change the
+wood and the next render has it — but it does not react to anyone.
 
 It is rendered **offline**, not captured live. `window.__bx.step(1, 1/fps)`
 advances the whole simulation by an exact time slice, so the renderer can take
@@ -11,8 +16,11 @@ camera move. The audio is rendered separately through an `OfflineAudioContext`
 driven by the same note events, then muxed on, so picture and sound come from
 one deterministic pass.
 
+The reusable version of everything below lives in `demo-reel-playbook.md`,
+outside this repo — this file is only what is specific to this box.
+
 ```bash
-npm run video                 # 1920x1080, 60 fps, ~45 s -> attract-mode.mp4
+npm run video                 # 1920x1080, 60 fps, ~46 s -> demo-reel.mp4
 npm run video -- --preset=social   # 1080x1920 vertical
 npm run video -- --fps=30 --width=1280 --height=720 --seconds=20
 ```
