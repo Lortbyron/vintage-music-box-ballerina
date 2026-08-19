@@ -16,7 +16,7 @@
     "music-box",
     "creative-coding"
   ],
-  "author": "lortbyron (@lortbyronai) <creativeaiestudio@gmail.com>",
+  "author": "lortbyron (@Lortbyron) <creativeaiestudio@gmail.com>",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
@@ -25,5 +25,13 @@
   "devDependencies": {
     "esbuild": "^0.28.2"
   },
-  "private": true
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lortbyron/vintage-music-box-ballerina.git"
+  },
+  "homepage": "https://vintage-music-box-ballerina.vercel.app",
+  "bugs": {
+    "url": "https://github.com/Lortbyron/vintage-music-box-ballerina/issues"
+  }
 }

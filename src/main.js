@@ -162,11 +162,15 @@ async function boot() {
   window.__bx = {
     get frames() { return frameCount; },
     S, Q, renderer, scene, camera, post, box, mech, dancer, controls, audio,
-    step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) frame(dt); },
+    step: (n = 1, dt = 1 / 60) => {
+      stepDt = dt;
+      for (let i = 0; i < n; i++) frame();
+      stepDt = null;
+    },
   };
   revealAt = performance.now();
   clock.start();
-  renderer.setAnimationLoop(frame);
+  renderer.setAnimationLoop(() => frame());
 }
 
 function buildLights() {
@@ -542,19 +546,36 @@ const clock = {
   },
 };
 let fade = 0;
+let stepDt = null;          // set only by the debug stepper
+let audioClockPrev = null;
 let revealAt = performance.now();
+
+/** Seconds of musical time since the last frame, taken from the audio clock. */
+function musicDelta(visualDt) {
+  if (!audio.ready || stepDt != null) { audioClockPrev = null; return visualDt; }
+  const t = audio.now;
+  if (audioClockPrev === null) { audioClockPrev = t; return visualDt; }
+  const d = t - audioClockPrev;
+  audioClockPrev = t;
+  return clamp(d, 0, 0.25);
+}
 let mirrorTick = 0;
 let frameCount = 0;
 
-function frame(forcedDt) {
-  const dtRaw = forcedDt != null ? forcedDt : clock.delta();
+function frame() {
+  const dtRaw = stepDt != null ? stepDt : clock.delta();
   const dt = Math.min(dtRaw, 0.05);
   const dtMs = dtRaw * 1000;
   const now = audio.ready ? audio.now : performance.now() / 1000;
 
+  // Musical time comes off the audio hardware clock, never off the frame
+  // rate. A stutter, a slow machine or a 120 Hz display must not change the
+  // tempo — only the mainspring may do that.
+  const dtMusic = musicDelta(dt);
+
   /* ---- spring ---- */
   if (S.playing) {
-    S.wind = Math.max(0, S.wind - dt * baseSpeed(S.wind) / FULL_SECONDS);
+    S.wind = Math.max(0, S.wind - dtMusic * baseSpeed(S.wind) / FULL_SECONDS);
     if (!S.winding) S.keyAngle -= dt * UNWIND_RATE * baseSpeed(S.wind);
     if (S.wind <= 0.0008) { S.wind = 0; stopPlaying(true); }
   }
@@ -564,7 +585,7 @@ function frame(forcedDt) {
   const t = S.tune;
   const secPer16 = 60 / (t.bpm * 4);
   if (S.playing) {
-    S.visBeat += dt * speedMul(S.wind) / secPer16;
+    S.visBeat += dtMusic * speedMul(S.wind) / secPer16;
     if (audio.ready) {
       schedule(now);
       drainVisual(now);
