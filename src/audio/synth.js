@@ -266,17 +266,17 @@ export class MusicBoxAudio {
   }
 
   /** level 0..1, rate 0..1 — the governor spinning behind the music. */
-  setWhirr(level, rate) {
+  setWhirr(level, rate, at = null) {
     if (!this.ready) return;
-    const t = this.ctx.currentTime;
+    const t = at ?? this.ctx.currentTime;
     this._whirrGain.gain.setTargetAtTime(level * 0.030, t, 0.12);
     this._whirrBP.frequency.setTargetAtTime(700 + rate * 1500, t, 0.2);
   }
 
   /** One tooth of the winding ratchet passing the click spring. */
-  ratchet(strength = 1) {
+  ratchet(strength = 1, at = null) {
     if (!this.ready || this.muted) return;
-    const ctx = this.ctx, t = ctx.currentTime;
+    const ctx = this.ctx, t = at ?? ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = this._noise;
     src.playbackRate.value = 1.4 + Math.random() * 0.4;
@@ -295,9 +295,9 @@ export class MusicBoxAudio {
   }
 
   /** Hinge: a short wooden creak plus the brass catch. */
-  hinge(opening = true) {
+  hinge(opening = true, at = null) {
     if (!this.ready || this.muted) return;
-    const ctx = this.ctx, t = ctx.currentTime;
+    const ctx = this.ctx, t = at ?? ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = this._noise;
     src.playbackRate.value = 0.5;
@@ -334,9 +334,9 @@ export class MusicBoxAudio {
   }
 
   /** The movement coming to rest — last click of the governor. */
-  windDown() {
+  windDown(at = null) {
     if (!this.ready || this.muted) return;
-    this._thunk(this.ctx.currentTime + 0.02);
+    this._thunk((at ?? this.ctx.currentTime) + 0.02);
   }
 
   /* ---------------------------- state --------------------------- */

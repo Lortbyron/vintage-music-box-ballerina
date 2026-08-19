@@ -152,6 +152,7 @@ try {
   const wavB64 = await page.evaluate(async (dur) => {
     const B = window.__bx;
     const notes = window.__director.notes;
+    const mech = window.__director.mech || [];
     const SR = 48000;
     const off = new OfflineAudioContext(2, Math.ceil(SR * (dur + 2.5)), SR);
 
@@ -167,6 +168,21 @@ try {
     synth.prepare([...new Set(notes.map((n) => n.midi))]);
     synth.setLid(1);
     for (const n of notes) synth.note(n.midi, n.vel, n.t, n.pan);
+
+    // The movement's own noises: the ratchet under the key, the hinge, the
+    // governor's bed of air, the last thunk as it stops. Without these the
+    // winding shot is four seconds of a key turning in silence.
+    // Balanced by ear against the comb: live, these sit under your hands and
+    // the room fills them in; on a reel, played back on a phone speaker, the
+    // hinge in particular disappears without help.
+    const LIFT = { ratchet: 1.5, hinge: 4.0, windDown: 2.0 };
+    const at = (kind, fn) => { synth._volume = LIFT[kind] || 1; fn(); synth._volume = 1; };
+    for (const m of mech) {
+      if (m.kind === 'ratchet') at('ratchet', () => synth.ratchet(m.strength, m.t));
+      else if (m.kind === 'hinge') at('hinge', () => synth.hinge(m.opening, m.t));
+      else if (m.kind === 'windDown') at('windDown', () => synth.windDown(m.t));
+      else if (m.kind === 'whirr') synth.setWhirr(m.level, m.rate, m.t);
+    }
 
     const buf = await off.startRendering();
 
@@ -202,12 +218,12 @@ try {
     let bin = '';
     const bytes = new Uint8Array(out.buffer);
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return { wav: btoa(bin), notes: notes.length, peak: +peak.toFixed(3), gain: +gain.toFixed(3) };
+    return { wav: btoa(bin), notes: notes.length, mech: mech.length, peak: +peak.toFixed(3), gain: +gain.toFixed(3) };
   }, duration);
 
   const wavPath = path.join(ROOT, '.tmp-audio.wav');
   await (await import('node:fs/promises')).writeFile(wavPath, Buffer.from(wavB64.wav, 'base64'));
-  log(`${wavB64.notes} notes rendered, peak ${wavB64.peak} -> gain ${wavB64.gain}`);
+  log(`${wavB64.notes} notes + ${wavB64.mech} mechanism events, peak ${wavB64.peak} -> gain ${wavB64.gain}`);
 
   /* ----------------------------- mux ------------------------------- */
   log('muxing…');

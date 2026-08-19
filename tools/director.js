@@ -47,6 +47,9 @@
 
   /* --------------------------- note capture ------------------------- */
   const notes = [];
+  // Everything the movement does that is not a comb tooth: the ratchet
+  // clicking under the key, the hinge, the governor's whirr, the final thunk.
+  const mech_ = [];
   const volMul = (w) => lerp(0.34, 1.0, smooth(clamp01(w / 0.42)));
   let simTime = 0;
 
@@ -122,10 +125,16 @@
 
   let windTurns = 0;
   let swapped = false;
+  let ratchetMark = 0;
+  let lastLid = 0;
+  let whirrAt = -1;
+  let stopped = false;
+  const RATCHET_STEP = Math.PI * 2 / 18;   // same tooth spacing as the live app
 
   window.__director = {
     duration: 46.0,
     notes,
+    mech: mech_,
 
     /**
      * Advance the world by exactly one frame and hand back the pixels.
@@ -149,6 +158,10 @@
 
       // 2 — the lid swings up
       if (time >= 5.0 && S.lidTarget === 0 && time < 43.0) S.lidTarget = 1;
+      if (S.lidTarget !== lastLid) {
+        mech_.push({ kind: 'hinge', t: time, opening: S.lidTarget === 1 });
+        lastLid = S.lidTarget;
+      }
 
       // 3 — the key turns itself, three and a half times
       if (time >= 8.6 && time < 12.4) {
@@ -159,6 +172,15 @@
         S.keyAngle += d * Math.PI * 2;
         S.wind = clamp01(S.wind + d / 3.5);
         S.winding = true;
+
+        // One click per ratchet tooth the key passes, exactly as dragging it
+        // by hand would produce.
+        const mark = Math.floor(S.keyAngle / RATCHET_STEP);
+        for (let m = ratchetMark + 1; m <= mark; m++) {
+          const frac = (m * RATCHET_STEP - (S.keyAngle - d * Math.PI * 2)) / Math.max(1e-6, d * Math.PI * 2);
+          mech_.push({ kind: 'ratchet', t: time + clamp01(frac) * dt, strength: 0.55 + S.wind * 0.65 });
+        }
+        ratchetMark = mark;
       } else if (S.winding) {
         S.winding = false;
         S.playing = S.wind > 0.015;
@@ -177,6 +199,18 @@
 
       // 9 — shut the lid
       if (time >= 43.0) S.lidTarget = 0;
+
+      // Governor bed: sample the whirr envelope four times a second rather
+      // than every frame — it is a slow ramp, not an event.
+      if (time - whirrAt >= 0.25) {
+        whirrAt = time;
+        const sm = S.playing ? Math.min(1, Math.max(0.34, 0.34 + 1.10 * S.wind)) : 0;
+        mech_.push({ kind: 'whirr', t: time, level: S.playing ? 0.55 + sm * 0.45 : 0, rate: sm });
+      }
+      if (!stopped && S.everWound && !S.playing && S.wind <= 0.001 && time > 20) {
+        stopped = true;
+        mech_.push({ kind: 'windDown', t: time });
+      }
 
       B.step(1, dt);   // simulate + render one frame
 

@@ -103,8 +103,19 @@ The picture is deterministic in everything that matters — same notes, same
 timings, same choreography on every run — but not bit-identical, because GPU
 rasterisation order is not. The difference is invisible.
 
-Audio is collected by wrapping `mech.strike`, which fires once per note with the
-comb tooth index. Pitch comes back from `tune.pitches[tooth]`, velocity is
+Sound comes in two parts. The comb is collected by wrapping `mech.strike`,
+which fires once per note with the tooth index. Pitch comes back from `tune.pitches[tooth]`, velocity is
 scaled by the mainspring's volume curve at that instant, and pan is taken from
 the tooth's position along the comb — bass to the left, treble to the right,
 the way a real comb spreads across the case.
+
+The movement's own noises — the ratchet clicking under the key, the hinge, the
+governor's bed of air, the last thunk as it stops — are recorded as their own
+event list and replayed through the same synthesiser. Without them the winding
+shot is four seconds of a key turning in silence. They are lifted above their
+live levels for the reel: under your own hands the room fills them in, but
+played back on a phone speaker the hinge disappears without help.
+
+That in turn is why the mechanical calls take an optional absolute time. Live
+they fire at `ctx.currentTime`, which in an `OfflineAudioContext` is zero until
+rendering starts — every click would land on top of the first frame.
