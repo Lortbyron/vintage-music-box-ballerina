@@ -3,3 +3,7 @@ dist/
 .vercel/
 .DS_Store
 .vercel
+
+# Rendered reel — regenerate with `npm run video`
+attract-mode.mp4
+*.mp4

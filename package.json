@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
-    "start": "node build.mjs && npx serve ."
+    "start": "node build.mjs && npx serve .",
+    "video": "node tools/render-attract.mjs"
   },
   "keywords": [
     "threejs",
@@ -23,7 +24,8 @@
     "three": "^0.185.1"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.8.0"
   },
   "private": true,
   "repository": {
