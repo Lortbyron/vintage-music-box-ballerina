@@ -49,6 +49,17 @@ Then open the local address that is printed.
 can be served or opened as is, and `dist/index.html`, which is what gets
 published.
 
+## Tests
+
+```bash
+npm test              # unit tests, via the node:test runner
+npm run test:coverage # the same run, with a per-file coverage report
+```
+
+The suite covers the parts that need no browser: the maths and noise helpers,
+the score compiler, the cabinet dimensions and finishes, and the geometry
+builders. No test framework is installed — it is all `node --test`.
+
 ## Controls
 
 | Action                | Control                                                       |

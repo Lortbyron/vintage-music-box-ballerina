@@ -6,6 +6,8 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
     "start": "node build.mjs && npx serve .",
+    "test": "node --test test/",
+    "test:coverage": "node --test --experimental-test-coverage test/",
     "video": "node tools/render-attract.mjs"
   },
   "keywords": [
