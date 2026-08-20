@@ -405,6 +405,13 @@ function toggleLid() {
 
 /* ================================ UI ================================== */
 
+/** Element with text, built without ever parsing markup. */
+function el(tag, text) {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  return n;
+}
+
 function buildUI() {
   const rail = document.getElementById('rail');
   const np = document.getElementById('np');
@@ -419,7 +426,7 @@ function buildUI() {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-pressed', String(i === 0));
-    b.innerHTML = `${t.title}<small>${FINISHES[t.finish].label}</small>`;
+    b.append(t.title, el('small', FINISHES[t.finish].label));
     b.addEventListener('click', () => {
       if (i === S.tuneIndex) return;
       selectTune(i);
@@ -452,7 +459,7 @@ function buildUI() {
     setTune(i) {
       buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
       const t = TUNES[i];
-      np.innerHTML = `<b>${t.title}</b> &nbsp;<span>${t.composer}, ${t.year}</span>`;
+      np.replaceChildren(el('b', t.title), '\u00a0 ', el('span', `${t.composer}, ${t.year}`));
     },
     setReserve(w) {
       fill.style.transform = `scaleX(${w.toFixed(3)})`;

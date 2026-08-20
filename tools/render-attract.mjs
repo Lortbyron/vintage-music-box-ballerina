@@ -48,9 +48,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 function serve(dir) {
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
-      const rel = decodeURIComponent(req.url.split('?')[0]);
-      const file = path.join(dir, rel === '/' ? 'index.html' : rel);
-      if (!file.startsWith(dir) || !existsSync(file)) { res.writeHead(404).end(); return; }
+      let rel;
+      try { rel = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400).end(); return; }
+      const file = path.resolve(dir, '.' + (rel === '/' ? '/index.html' : rel));
+      const inside = file === dir || file.startsWith(dir + path.sep);
+      if (!inside || !existsSync(file)) { res.writeHead(404).end(); return; }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
       res.end(await readFile(file));
     });
