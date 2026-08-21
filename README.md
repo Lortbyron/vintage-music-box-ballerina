@@ -100,8 +100,8 @@ adapt it for permitted noncommercial purposes while keeping the required
 copyright and license notices.
 
 Commercial use requires a separate commercial license. This includes use in a
-paid product, client project, or other business activity. Write to
-<creativeaiestudio@gmail.com> for the next step.
+paid product, client project, or other business activity. Open an issue on
+GitHub to discuss the next step.
 
 This project is source available. It is not an OSI approved open source project.
 Third party libraries remain covered by their own licenses. See
@@ -112,7 +112,5 @@ Third party libraries remain covered by their own licenses. See
 Created by lortbyron.
 
 Find [@lortbyron](https://github.com/lortbyron) on GitHub.
-
-Send email to <creativeaiestudio@gmail.com>.
 
 Copyright © 2026 lortbyron.
